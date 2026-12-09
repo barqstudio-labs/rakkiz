@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>ركّز - مؤقت التركيز</title>
+		<link rel="stylesheet" href="./index.css" />
+		<link rel="apple-touch-icon" sizes="180x180" href="./icons/appletouch.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon.png" />
+		<link rel="manifest" href="./site.webmanifest" />
+		<meta name="theme-color" id="theme-meta" content="#0f2a24" />
+	</head>
+	<body>
+		<button id="menubtn" title="فتح الإعدادات"></button>
+		<div id="taskswitcher">
+			<button id="statbtn" title="عرض الإحصائيات">
+				<span id="statline1"></span>
+				<span id="statline2"></span>
+				<span id="statline3"></span>
+			</button>
+			<select name="task" id="task-select" title="تبديل المهمة"></select>
+			<div id="no-task-title" title="لا توجد مهمة">ركّز</div>
+			<button id="managetaskbtn" title="إدارة المهام">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path
+						d="M6 34.5V42h7.5l22.13-22.13-7.5-7.5L6 34.5zm35.41-20.41c.78-.78.78-2.05 0-2.83l-4.67-4.67c-.78-.78-2.05-.78-2.83 0l-3.66 3.66 7.5 7.5 3.66-3.66z"
+					/>
+				</svg>
+			</button>
+		</div>
+		<button id="popupbtn" title="وضع النافذة العائمة">
+			<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+				<path
+					d="M38 14H22v12h16V14zm4-8H6c-2.21 0-4 1.79-4 4v28c0 2.21 1.79 3.96 4 3.96h36c2.21 0 4-1.76 4-3.96V10c0-2.21-1.79-4-4-4zm0 32.03H6V9.97h36v28.06z"
+				/>
+			</svg>
+		</button>
+		<main id="main">
+			<div id="timer" class="t-focus">
+				<svg id="ring" viewbox="0 0 100 100">
+					<circle id="secondary" cx="50" cy="50" r="48" fill="none" />
+					<circle id="progress" cx="50" cy="50" r="48" fill="none" pathlength="100" />
+				</svg>
+				<div id="time"></div>
+
+				<div id="status">
+					<span id="s-focus">تركيز</span>
+					<span id="s-short">استراحة قصيرة</span>
+					<span id="s-long">استراحة طويلة</span>
+				</div>
+				<button id="pauseplay" class="paused" title="ابدأ المؤقت">
+					<svg id="playing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+						<path
+							d="M18 32h4V16h-4v16zm6-28C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm0 36c-8.82 0-16-7.18-16-16S15.18 8 24 8s16 7.18 16 16-7.18 16-16 16zm2-8h4V16h-4v16z"
+						/>
+					</svg>
+					<svg id="paused" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+						<path
+							d="M20 33l12-9-12-9v18zm4-29C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm0 36c-8.82 0-16-7.18-16-16S15.18 8 24 8s16 7.18 16 16-7.18 16-16 16z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<div id="rk-goal" title="هدف اليوم"></div>
+			<div id="rk-dhikr"></div>
+			<button id="resetround" title="إعادة الجولة الحالية">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path d="M12 12h4v24h-4zm7 12l17 12V12z" />
+				</svg>
+			</button>
+			<div id="roundno" title="عدد جولات التركيز"></div>
+			<div id="slider-container">
+				<div id="slider-overlay" class="disabled">
+					<span id="volume-value">80</span>
+					<input type="range" orient="vertical" id="volume-slider" min="0" max="100" step="1" value="80" />
+				</div>
+				<button id="volume-button" title="مستوى الضوضاء">
+					<svg id="volume-icon" class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+						<path
+							d="M560-131v-82q90-26 145-100t55-168q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 127-78 224.5T560-131ZM120-360v-240h160l200-200v640L280-360H120Zm440 40v-322q47 22 73.5 66t26.5 96q0 51-26.5 94.5T560-320ZM400-606l-86 86H200v80h114l86 86v-252ZM300-480Z"
+						/>
+					</svg>
+					<svg
+						id="volume-muted-icon"
+						class="svg-icon"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 -960 960 960"
+					>
+						<path
+							xmlns="http://www.w3.org/2000/svg"
+							d="M792-56 671-177q-25 16-53 27.5T560-131v-82q14-5 27.5-10t25.5-12L480-368v208L280-360H120v-240h128L56-792l56-56 736 736-56 56Zm-8-232-58-58q17-31 25.5-65t8.5-70q0-94-55-168T560-749v-82q124 28 202 125.5T840-481q0 53-14.5 102T784-288ZM650-422l-90-90v-130q47 22 73.5 66t26.5 96q0 15-2.5 29.5T650-422ZM480-592 376-696l104-104v208Zm-80 238v-94l-72-72H200v80h114l86 86Zm-36-130Z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<button id="next" title="الجولة التالية">
+				<svg class="svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+					<path d="M12 36l17-12-17-12v24zm20-24v24h4V12h-4z" />
+				</svg>
+			</button>
+		</main>
+		<div id="menu" class="scrollbar">
+			<div class="menu-title">ركّز</div>
+			<div class="content">
+				<section class="section">
+					<h2>المؤقت</h2>
+					<div class="setting">
+						<label for="focus-input">التركيز: <span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="focus-dec">-</button>
+							<input type="number" name="focus-input" id="focus-input" min="1" max="180" />
+							<button class="ibtn" id="focus-inc">+</button>
+							دقيقة
+						</div>
+					</div>
+					<div class="setting">
+						<label for="short-input">الاستراحة القصيرة: <span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="short-dec">-</button>
+							<input type="number" name="short-input" id="short-input" min="1" max="180" />
+							<button class="ibtn" id="short-inc">+</button>
+							دقيقة
+						</div>
+					</div>
+					<div class="setting">
+						<label for="long-input">الاستراحة الطويلة: <span></span></label>
+						<div class="input-holder">
+							<button class="ibtn" id="long-dec">-</button>
+							<input type="number" name="long-input" id="long-input" min="1" max="180" />
+							<button class="ibtn" id="long-inc">+</button>
+							دقيقة
+						</div>
+					</div>
+					<div class="setting">
+						<label for="rounds-input">الجولات</label>
+						<br />
+						عدد جلسات التركيز قبل الاستراحة الطويلة.
+						<div class="input-holder">
+							<button class="ibtn" id="rounds-dec">-</button>
+							<input type="number" name="rounds-input" id="rounds-input" min="1" max="18" />
+							<button class="ibtn" id="rounds-inc">+</button>
+							جولات
+						</div>
+					</div>
+				</section>
+				<section class="section">
+					<h2>المظهر</h2>
+					<div class="setting">
+						<label for="theme-select">السمة:</label>
+						<select name="theme" id="theme-select" title="السمة">
+							<option value="dark" id="t-dark" selected>داكن</option>
+							<option value="black" id="t-black">أسود</option>
+							<option value="light" id="t-light">فاتح</option>
+							<option value="white" id="t-white">أبيض</option>
+						</select>
+					</div>
+					<div class="setting" id="accents">
+						<h3>لون التمييز:</h3>
+						<div id="colors"></div>
+					</div>
+				</section>
+				<section class="section">
+					<h2>الأصوات والإشعارات</h2>
+					<div class="setting">
+						<label for="notif-select">الإشعارات:</label>
+						<select name="notif" id="notif-select" title="نوع الإشعار">
+							<option value="enabled">مفعّل</option>
+							<option value="silent">صامت</option>
+							<option value="disabled">معطّل</option>
+						</select>
+						<br /><br />
+						تأكد أن المتصفح يسمح بالإشعارات من هذا الموقع.
+					</div>
+					<div class="setting">
+						<label for="audio-select">الضوضاء البيضاء:</label>
+						<select name="audio" id="audio-select" title="نوع الإشعار">
+							<option value="disabled" selected>معطّل</option>
+							<option value="noise">مفعّل</option>
+						</select>
+						<br /><br />
+						عند التفعيل تُشغَّل ضوضاء بيضاء أثناء التركيز.
+					</div>
+				</section>
+				<section class="section">
+					<h2>البدء التلقائي</h2>
+					<div class="setting">
+						<label for="auto-start-focus">جولات التركيز:</label>
+						<select name="auto-start-focus" id="auto-start-focus" title="بدء تلقائي للتركيز">
+							<option value="true">مفعّل</option>
+							<option value="false">معطّل</option>
+						</select>
+						<br /><br />
+						تبدأ جولة التركيز تلقائيًا بعد انتهاء الاستراحة.
+					</div>
+					<div class="setting">
+						<label for="auto-start-break">جولات الاستراحة:</label>
+						<select name="auto-start-break" id="auto-start-break" title="بدء تلقائي للاستراحة">
+							<option value="true">مفعّل</option>
+							<option value="false">معطّل</option>
+						</select>
+						<br /><br />
+						تبدأ الاستراحة تلقائيًا بعد انتهاء جولة التركيز.
+						<br />
+						لا تنطبق هذه الإعدادات عند إيقاف المؤقت وتبديل الجولة يدويًا.
+					</div>
+				</section>
+				<section class="section">
+					<h2>النافذة العائمة</h2>
+					<div class="setting">
+						<label for="pip-method-select">طريقة النافذة العائمة:</label>
+						<select name="pip-method-select" id="pip-method-select" title="طريقة النافذة العائمة">
+							<option value="documentPictureInPicture" selected>نافذة المستند العائمة</option>
+							<option value="canvas">لوحة رسم (بديل)</option>
+						</select>
+						<br /><br />
+						تتيح لك إبقاء المؤقت فوق النوافذ الأخرى.
+						<br />
+						تعمل نافذة المستند العائمة على متصفحات كروميوم.
+						<br />
+						وضع وضع لوحة الرسم بديل للمتصفحات غير الداعمة.
+						<br />
+						<b>تغيير الطريقة يحتاج إعادة تحميل الصفحة.</b>
+					</div>
+					<div class="setting">
+						<label for="pip-restore-select">النقر المزدوج للاستعادة:</label>
+						<select name="pip-restore-select" id="pip-restore-select" title="النقر المزدوج للاستعادة">
+							<option value="disabled" selected>معطّل</option>
+							<option value="enabled">مفعّل</option>
+						</select>
+						<br /><br />
+						النقر المزدوج على النافذة العائمة يعيدها للنافذة الرئيسية.
+						<br />
+						معطّل افتراضيًا.
+						<br />
+						يعمل فقط مع نافذة المستند العائمة.
+					</div>
+				</section>
+				<section class="section">
+					<h2>هدف اليوم</h2>
+					<div class="setting"><label for="goal-input">عدد جولات التركيز يوميًا:</label>
+						<div class="input-holder"><button class="ibtn" id="goal-dec">-</button><input type="number" id="goal-input" min="1" max="30" /><button class="ibtn" id="goal-inc">+</button></div>
+						<br />يظهر تقدمك تحت المؤقت. اضغط مفتاح المسافة للبدء أو الإيقاف.</div>
+				</section>
+				<section class="section">
+					<h2>النسخ الاحتياطي</h2>
+					<button id="create-backup" class="hover-shadow">إنشاء نسخة احتياطية</button>
+					<label for="backup-restore" id="backup-restore-label" class="hover-shadow"
+						><input type="file" accept=".json" id="backup-restore" />استعادة نسخة</label
+					>
+				</section>
+				<section class="section">
+					<h2>عن ركّز</h2>
+					<div id="about-desc">ركّز مؤقت بومودورو يعمل في المتصفح بدون إنترنت، مع نافذة عائمة وإحصائيات وهدف يومي.<br>مبني على مشروع Tomodoro المفتوح المصدر (رخصة MIT، حقوق lazy-guy 2022). راجع LICENSE-ORIGINAL-MIT.md و NOTICE.md.</div>
+				</section>
+				<section class="section">
+					<h2>عن النافذة العائمة</h2>تبقي النافذة العائمة المؤقت فوق باقي النوافذ دون برنامج إضافي. تعمل على كروم وإيدج. في أندرويد اجعل الفيديو ملء الشاشة ثم اخرج للشاشة الرئيسية.
+				</section>
+			</div>
+		</div>
+		<div id="statistics" class="scrollbar">
+			<div class="menu-title">
+				الإحصائيات
+				<button id="closestats" class="crossbtn" title="إغلاق الإحصائيات"></button>
+			</div>
+			<div class="content">
+				<div class="setting">
+					<h3>عرض إحصائيات:</h3>
+					<div id="filters" class="scrollbar">
+						<label class="task-chip">
+							<input type="checkbox" id="all" checked />
+							<span class="chip-task-name">كل المهام</span>
+						</label>
+					</div>
+				</div>
+				<div class="setting">
+					<label for="stat-time-select">الفترة: </label>
+					<select id="stat-time-select">
+						<option value="0">اليوم</option>
+						<option value="1">آخر يوم</option>
+						<option value="7" selected>آخر أسبوع</option>
+						<option value="365">آخر سنة</option>
+						<option value="all">كل الوقت</option>
+					</select>
+				</div>
+				<br /><br />
+				<h2>نظرة عامة</h2>
+				<div id="stat-summary" class="remark">
+					ركّزت إجمالًا
+					<span id="stat-summary-total"></span>
+					على مدار
+					<span id="stat-summary-rounds"></span>
+					من جولات التركيز، بمتوسط
+					<span id="stat-summary-average"></span>
+					للجولة الواحدة.
+					<br /><br />
+					أقصر جولة: <span id="stat-summary-shortest"></span>
+					<br />
+					أطول جولة: <span id="stat-summary-longest"></span>
+				</div>
+				<h2>توزيع الوقت:</h2>
+				<div id="pie-container">
+					<div id="pie">
+						<svg viewbox="0 0 120 120"></svg>
+					</div>
+					<div id="pie-card-container" class="scrollbar"></div>
+				</div>
+				<h2>الوقت لكل مهمة:</h2>
+				<div id="timespent" class="stat-chart scrollbar"></div>
+				<br /><br />
+				<h2>الوقت لكل ٦ ساعات:</h2>
+				<div id="timesixhourly" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">٠٠:٠٠ - ٠٦:٠٠</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-0-6">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">٠٦:٠٠ - ١٢:٠٠</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-6-12">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">١٢:٠٠ - ١٨:٠٠</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-12-18">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">١٨:٠٠ - ٢٤:٠٠</div>
+						<div class="bar-container">
+							<div class="bar" id="hourly-18-24">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-hourly" class="remark">
+					كنت الأكثر إنتاجية بين <span class="remark-value"></span>
+				</div>
+				<h2>الوقت لكل يوم:</h2>
+				<div id="timedaily" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">الاثنين</div>
+						<div class="bar-container">
+							<div class="bar" id="day-monday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">الثلاثاء</div>
+						<div class="bar-container">
+							<div class="bar" id="day-tuesday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">الأربعاء</div>
+						<div class="bar-container">
+							<div class="bar" id="day-wednesday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">الخميس</div>
+						<div class="bar-container">
+							<div class="bar" id="day-thursday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">الجمعة</div>
+						<div class="bar-container">
+							<div class="bar" id="day-friday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">السبت</div>
+						<div class="bar-container">
+							<div class="bar" id="day-saturday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">الأحد</div>
+						<div class="bar-container">
+							<div class="bar" id="day-sunday">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-daily" class="remark">
+					كنت الأكثر إنتاجية يوم <span class="remark-value"></span>
+				</div>
+				<h2>الوقت لكل شهر:</h2>
+				<div id="timemonthly" class="stat-chart scrollbar">
+					<div class="task-bar-container">
+						<div class="legend">يناير</div>
+						<div class="bar-container">
+							<div class="bar" id="month-january">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">فبراير</div>
+						<div class="bar-container">
+							<div class="bar" id="month-february">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">مارس</div>
+						<div class="bar-container">
+							<div class="bar" id="month-march">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">أبريل</div>
+						<div class="bar-container">
+							<div class="bar" id="month-april">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">مايو</div>
+						<div class="bar-container">
+							<div class="bar" id="month-may">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">يونيو</div>
+						<div class="bar-container">
+							<div class="bar" id="month-june">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">يوليو</div>
+						<div class="bar-container">
+							<div class="bar" id="month-july">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">أغسطس</div>
+						<div class="bar-container">
+							<div class="bar" id="month-august">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">سبتمبر</div>
+						<div class="bar-container">
+							<div class="bar" id="month-september">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">أكتوبر</div>
+						<div class="bar-container">
+							<div class="bar" id="month-october">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">نوفمبر</div>
+						<div class="bar-container">
+							<div class="bar" id="month-november">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+					<div class="task-bar-container">
+						<div class="legend">ديسمبر</div>
+						<div class="bar-container">
+							<div class="bar" id="month-december">
+								<div class="stat-value">٢١:١١</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="remark-monthly" class="remark">
+					كنت الأكثر إنتاجية في <span class="remark-value"></span>
+				</div>
+				<details id="stat-details">
+					<summary><h2>سجل جولات التركيز</h2></summary>
+					<div id="round-entries"></div>
+				</details>
+			</div>
+		</div>
+		<div id="managetasks" class="scrollbar">
+			<div class="menu-title">
+				المهام
+				<button id="closetasks" class="crossbtn" title="العودة"></button>
+			</div>
+			<div class="content">
+				<h2>مهامك</h2>
+				من هنا تدير مهامك: أضف مهمة جديدة أو احذف مهمة قديمة.
+				<br /><br />
+				<div id="task-container"></div>
+				<form id="newtask" class="task">
+					<input
+						id="new-task-name"
+						name="taskname"
+						type="text"
+						min="1"
+						maxlength="25"
+						placeholder="أضف مهمة جديدة"
+					/>
+					<button type="submit" title="إنشاء مهمة" class="crossbtn" id="new-task-btn"></button>
+				</form>
+			</div>
+		</div>
+		<div id="firstload">
+			<div id="firstloadcontent">
+				<h2>أهلًا بك في ركّز</h2>
+				مؤقت تركيز بطريقة بومودورو يعمل في المتصفح حتى بدون إنترنت، مع نافذة عائمة وضوضاء بيضاء ومهام وإحصائيات وهدف يومي.
+				<br /><br />
+				<h2>ما الجديد</h2>
+				<ul id="new-list">
+					<li>
+						<h3>هدف يومي</h3>
+						<div class="whats-new-desc">حدّد عدد جولات التركيز يوميًا وتابع تقدمك تحت المؤقت.</div>
+					</li>
+					<li>
+						<h3>أذكار في الاستراحة</h3>
+						<div class="whats-new-desc">تظهر عبارة ذكر أو تذكير بالحركة وشرب الماء في كل استراحة.</div>
+					</li>
+					<li>
+						<h3>خصوصيتك</h3>
+						<div class="whats-new-desc">كل بياناتك تبقى في متصفحك ولا تُرسل لأي خادم.</div>
+					</li>
+				</ul>
+				<br />
+				<h2>النافذة العائمة</h2>
+				تبقي المؤقت فوق باقي النوافذ دون برنامج إضافي. تعمل على كروم وإيدج؛ في أندرويد اجعل الفيديو ملء الشاشة ثم اخرج للشاشة الرئيسية.
+			</div>
+			<button id="closeintro" class="hover-shadow">هيا نبدأ</button>
+		</div>
+		<script src="./js/00-migrate.js"></script>
+<script src="./js/00-bootstrap.js"></script>
+<script src="./js/10-clock.js"></script>
+<script src="./js/20-timer-controls.js"></script>
+<script src="./js/30-notifications.js"></script>
+<script src="./js/40-audio.js"></script>
+<script src="./js/50-views.js"></script>
+<script src="./js/60-statistics.js"></script>
+<script src="./js/65-backup.js"></script>
+<script src="./js/70-theming.js"></script>
+<script src="./js/80-durations.js"></script>
+<script src="./js/90-pip.js"></script>
+<script src="./js/95-rakkiz-extras.js"></script>
+	</body>
+</html>
