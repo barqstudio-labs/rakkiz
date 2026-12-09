@@ -122,12 +122,23 @@ function focusEnd(t) {
 document.getElementById("create-backup").addEventListener("click", () => {
 	let tr = db.transaction("records", "readonly").objectStore("records").index("task").getAll();
 	tr.onsuccess = () => {
-		let res = tr.result;
-		let blob = new Blob([JSON.stringify(res)], { type: "application/json" });
+		let settings = {};
+		for (let i = 0; i < localStorage.length; i++) {
+			let key = localStorage.key(i);
+			if (key && key.indexOf("rk-") === 0) settings[key] = localStorage.getItem(key);
+		}
+		let payload = {
+			app: "rakkiz",
+			format: 2,
+			exportedAt: new Date().toISOString(),
+			settings: settings,
+			records: tr.result,
+		};
+		let blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 		let url = URL.createObjectURL(blob);
 		let link = document.createElement("a");
 		link.href = url;
-		link.download = "tomodorobackup.json";
+		link.download = "rakkiz-backup-" + new Date().toISOString().slice(0, 10) + ".json";
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	};
@@ -135,35 +146,52 @@ document.getElementById("create-backup").addEventListener("click", () => {
 
 document.getElementById("backup-restore").addEventListener("change", function () {
 	let files = this.files;
-	if (files.length !== 0) {
-		let file = files[0];
-		file.text().then((res) => {
-			try {
-				let dbBackup = JSON.parse(res);
-				let rec = dbBackup.map((r) => {
-					if (!tasks.includes(r.n)) {
-						tasks.push(r.n);
-						createTaskEl(r.n);
-						if (!tasks.includes(selectedTask)) {
-							selectedTask = r.n;
-							taskSelect.value = r.n;
-						}
-					}
-					return { t: r.t, d: r.d, n: r.n };
-				});
-				saveTasks();
-				noTaskManager();
-				console.log(rec, tasks);
-				let tr = db.transaction("records", "readwrite");
-				tr.oncomplete = () => alert("تمت استعادة النسخة بنجاح");
-				let objstore = tr.objectStore("records");
-				rec.forEach((r) => objstore.add(r));
-			} catch (error) {
-				console.log(error);
-				alert("حدث خطأ. تأكد أن الملف نسخة احتياطية صالحة.");
+	if (files.length === 0) return;
+	let file = files[0];
+	file.text().then((res) => {
+		let data;
+		try {
+			data = JSON.parse(res);
+		} catch (err) {
+			rkAlert("الملف مش JSON صالح.");
+			return;
+		}
+		let isFull = data && !Array.isArray(data);
+		let records = Array.isArray(data) ? data : isFull && Array.isArray(data.records) ? data.records : null;
+		if (!records) {
+			rkAlert("الملف مش نسخة احتياطية من ركّز.");
+			return;
+		}
+		if (isFull && data.settings) {
+			Object.keys(data.settings).forEach((key) => {
+				if (key.indexOf("rk-") === 0) localStorage.setItem(key, data.settings[key]);
+			});
+		}
+		let rec = records.map((r) => {
+			if (!tasks.includes(r.n)) {
+				tasks.push(r.n);
+				createTaskEl(r.n);
+				if (!tasks.includes(selectedTask)) {
+					selectedTask = r.n;
+					taskSelect.value = r.n;
+				}
 			}
+			return { t: r.t, d: r.d, n: r.n };
 		});
-	}
+		saveTasks();
+		noTaskManager();
+		let tr = db.transaction("records", "readwrite");
+		let objstore = tr.objectStore("records");
+		rec.forEach((r) => objstore.put(r));
+		tr.oncomplete = () => {
+			let message = isFull
+				? "تمت استعادة النسخة كاملة: السجلات والإعدادات. هيتعمل تحديث للصفحة عشان الإعدادات تتفعّل."
+				: "تمت استعادة السجلات.";
+			rkAlert(message).then(() => {
+				if (isFull) location.reload();
+			});
+		};
+	});
 });
 
 let allCheckbox = document.getElementById("all");
@@ -232,11 +260,10 @@ function createTaskEl(task) {
 	tdel.className = "task-delete-btn crossbtn";
 	tdel.title = "احذف هذه المهمة";
 	tdel.addEventListener("click", () => {
-		let p = confirm(
-			'هل أنت متأكد من حذف المهمة "' +
-				task +
-				'"؟ ستُحذف كل البيانات المرتبطة بها.'
-		);
+		rkConfirm(
+			'هل أنت متأكد من حذف المهمة "' + task + '"؟ ستُحذف كل البيانات المرتبطة بها.',
+			"احذف المهمة"
+		).then((p) => {
 		if (!p) return;
 		tasks.splice(tasks.indexOf(task), 1);
 		op.remove();
@@ -262,6 +289,7 @@ function createTaskEl(task) {
 		noTaskManager();
 		deleteRecords(task);
 		saveTasks();
+		});
 	});
 	tel.appendChild(tdel);
 
@@ -312,12 +340,12 @@ document.getElementById("newtask").addEventListener("submit", function (ev) {
 	let formdata = new FormData(this);
 	let tname = formdata.get("taskname").trim();
 	if (tname === "") {
-		alert("أدخل اسمًا صالحًا");
+		rkAlert("أدخل اسمًا صالحًا");
 		this.reset();
 		return;
 	}
 	if (tasks.includes(tname)) {
-		alert("المهمة موجودة بالفعل");
+		rkAlert("المهمة موجودة بالفعل");
 		return;
 	}
 	tasks.push(tname);
@@ -406,11 +434,12 @@ function roundEntryGen(entry) {
 	entryDelete.className = "entry-delete";
 	entryDelete.innerText = "حذف";
 	entryDelete.addEventListener("click", () => {
-		let p = confirm("Are you sure you want to delete this record? This cannot be undone.");
+		rkConfirm("تحذف السجل ده؟ مش هينفع ترجعه.", "احذف السجل").then((p) => {
 		if (!p) return;
 		deleteRecord(entry.d);
 		roundEntry.remove();
 		loadStatistics(false);
+		});
 	});
 	roundEntry.append(roundEntryName, roundEntryDuration, roundEntryTime, entryDelete);
 	return roundEntry;
