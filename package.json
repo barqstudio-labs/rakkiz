@@ -1,0 +1,1 @@
+{ "name": "rakkiz", "version": "1.0.3", "private": true, "scripts": { "test": "node tests/smoke.test.js" }, "license": "MIT" }
