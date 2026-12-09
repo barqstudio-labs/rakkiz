@@ -7,7 +7,7 @@ function volumeSliderDisplay() {
 	} else {
 		volumeContainer.classList.add("disabled");
 	}
-	volumeValue.textContent = volume;
+	volumeValue.textContent = rkAr(volume);
 	volumeSlider.value = volume;
 }
 
@@ -73,7 +73,7 @@ function initNoise() {
 
 volumeSlider.addEventListener("input", () => {
 	volume = parseFloat(volumeSlider.value);
-	volumeValue.textContent = volume;
+	volumeValue.textContent = rkAr(volume);
 	if (volume === 0) {
 		volumeContainer.classList.add("muted");
 	} else {
