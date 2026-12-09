@@ -1,4 +1,4 @@
-const cacheName = "rakkiz-v4";
+const cacheName = "rakkiz-v5";
 const contentToCache = [
 	"./",
 	"./index.html",
@@ -11,7 +11,7 @@ const contentToCache = [
 	"./js/40-audio.js",
 	"./js/50-views.js",
 	"./js/60-statistics.js",
-	"./js/65-backup.js",
+	"./js/01-dialog.js",
 	"./js/70-theming.js",
 	"./js/80-durations.js",
 	"./js/90-pip.js",
