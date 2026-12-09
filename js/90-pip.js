@@ -221,7 +221,7 @@ if (!savedNo) {
 }
 
 if (savedNo !== versionNo) {
-	document.getElementById("firstload").style.display = "block";
+	document.getElementById("firstload").style.display = "flex";
 	mainel.style.display = "none";
 	document.getElementById("closeintro").addEventListener("click", () => {
 		document.getElementById("firstload").style.display = "none";
