@@ -18,13 +18,9 @@ const contentToCache = [
 	"./js/95-rakkiz-extras.js",
 	"./worker.js",
 	"./sw.js",
-	"./icons/icon192.png",
-	"./icons/icon512.png",
-	"./icons/maskable192.png",
-	"./icons/maskable512.png",
 	"./site.webmanifest",
-	"./icons/favicon.png",
-	"./icons/appletouch.png"
+	"./icons/icon.svg",
+	"./icons/icon-maskable.svg"
 ];
 
 self.addEventListener("install", (e) => {
