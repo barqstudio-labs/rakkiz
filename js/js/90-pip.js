@@ -1,0 +1,232 @@
+/* ركّز (Rakkiz) - derived from Tomodoro by lazy-guy (MIT). See NOTICE.md. */
+//#region PIP Mode
+let canvas = document.createElement("canvas");
+canvas.width = canvas.height = 400;
+let ctx = canvas.getContext("2d");
+
+let pipMethodSelect = document.getElementById("pip-method-select");
+let pipDoubleClickRestoreSelect = document.getElementById("pip-restore-select");
+
+let pipMethod = "documentPictureInPicture";
+
+if(localStorage.getItem("rk-pip-method")) {
+	pipMethod = localStorage.getItem("rk-pip-method");
+	pipMethodSelect.value = pipMethod;
+}
+
+let pipDoubleClickRestore = "disabled";
+
+if(localStorage.getItem("rk-pip-restore")) {
+	pipDoubleClickRestore = localStorage.getItem("rk-pip-restore");
+	pipDoubleClickRestoreSelect.value = pipDoubleClickRestore;
+}
+
+pipMethodSelect.addEventListener("change", function () {
+	pipMethod = this.value;
+	localStorage.setItem("rk-pip-method", pipMethod);
+});
+
+pipDoubleClickRestoreSelect.addEventListener("change", function () {
+	pipDoubleClickRestore = this.value;
+	localStorage.setItem("rk-pip-restore", pipDoubleClickRestore);
+});
+
+function loop() {
+	ctx.fillStyle = accents[theme][themeAccent]["--bgcolor"];
+	ctx.fillRect(0, 0, 400, 400);
+
+	ctx.fillStyle = accents[theme][themeAccent]["--color"];
+	ctx.font = "80px monospace";
+	ctx.textAlign = "center";
+	let seconds = config[roundInfo.current] - roundInfo.t;
+	if (seconds < 0) {
+		nextRound();
+		return;
+	}
+	let timestr =
+		Math.floor(seconds / 60)
+			.toString()
+			.padStart(2, "0") +
+		":" +
+		(seconds % 60).toString().padStart(2, "0");
+	ctx.fillText(timestr, 200, 200, 280);
+
+	ctx.font = "32px monospace";
+	ctx.fillText(fullname[roundInfo.current].toUpperCase(), 200, 260, 280);
+
+	ctx.strokeStyle = accents[theme][themeAccent]["--coloraccent"];
+	ctx.lineWidth = 4;
+	ctx.beginPath();
+	ctx.arc(200, 200, 180, 0, Math.PI * 2);
+	ctx.stroke();
+
+	ctx.strokeStyle = themes[theme].props["--" + roundInfo.current];
+	ctx.lineWidth = 16;
+	ctx.beginPath();
+	ctx.arc(200, 200, 180, -Math.PI / 2, (1 - roundInfo.t / config[roundInfo.current]) * Math.PI * 2 - Math.PI / 2);
+	ctx.stroke();
+}
+
+if (pipMethod === "documentPictureInPicture" && "documentPictureInPicture" in window) {
+	let timerContainer = null;
+	let pipWindow = null;
+
+	async function enterPiP() {
+		const timer = document.querySelector("#timer");
+		timerContainer = timer.parentNode;
+		timerContainer.classList.add("pip");
+
+		const pipOptions = {
+			initialAspectRatio: timer.clientWidth / timer.clientHeight,
+			lockAspectRatio: true,
+			copyStyleSheets: true,
+		};
+
+		pipWindow = await documentPictureInPicture.requestWindow(pipOptions);
+
+		// Copy style sheets over from the initial document
+		// so that the player looks the same.
+		[...document.styleSheets].forEach((styleSheet) => {
+			try {
+				const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join("");
+				const style = document.createElement("style");
+
+				style.textContent = cssRules;
+				pipWindow.document.head.appendChild(style);
+			} catch (e) {
+				const link = document.createElement("link");
+
+				link.rel = "stylesheet";
+				link.type = styleSheet.type;
+				link.media = styleSheet.media;
+				link.href = styleSheet.href;
+				pipWindow.document.head.appendChild(link);
+			}
+		});
+
+		// Add timer to the PiP window.
+		pipWindow.document.body.append(timer);
+		for (let prop in themes[theme].props) {
+			pipWindow.document.body.style.setProperty(prop, themes[theme].props[prop]);
+		}
+		for (let prop in accents[theme][themeAccent]) {
+			pipWindow.document.body.style.setProperty(prop, accents[theme][themeAccent][prop]);
+		}
+
+		// Listen for the PiP closing event to put the timer back.
+		pipWindow.addEventListener("unload", onLeavePiP.bind(pipWindow), {
+			once: true,
+		});
+
+		if (pipDoubleClickRestore === "enabled") {
+			// Add double click listener to the PiP window to close it.
+			pipWindow.document.addEventListener("dblclick", onLeavePiP.bind(pipWindow), {
+				once: true,
+			});
+		}
+	}
+
+	// Called when the PiP window has closed.
+	function onLeavePiP() {
+		if (this !== pipWindow) {
+			return;
+		}
+
+		// Add the timer back to the main window.
+		const timer = pipWindow.document.querySelector("#timer");
+		timerContainer.append(timer);
+		timerContainer.classList.remove("pip");
+		pipWindow.close();
+
+		pipWindow = null;
+		timerContainer = null;
+	}
+	document.getElementById("popupbtn").addEventListener("click", () => {
+		if (!pipWindow) {
+			enterPiP();
+		} else {
+			onLeavePiP.bind(pipWindow)();
+		}
+	});
+} else {
+	let video = document.createElement("video");
+
+	if (document.pictureInPictureEnabled || document.fullscreenEnabled) {
+		document.body.appendChild(video);
+		document.body.appendChild(canvas);
+		canvas.id = "canvas";
+		let stream = canvas.captureStream();
+		video.srcObject = stream;
+		video.autoplay = false;
+		video.controls = true;
+		video.addEventListener("play", () => {
+			if (!roundInfo.running) pauseplay();
+		});
+		video.addEventListener("pause", () => {
+			if (roundInfo.running) pauseplay();
+		});
+		loop();
+
+		video.onenterpictureinpicture = () => {
+			pipActive = true;
+			video.classList.add("pipactive");
+		};
+		video.onleavepictureinpicture = () => {
+			if (document.fullscreenElement) return;
+			pipActive = false;
+			video.classList.remove("pipactive");
+		};
+		video.onfullscreenchange = (ev) => {
+			if (document.fullscreenElement) {
+				pipActive = true;
+				video.classList.add("pipactive");
+			} else {
+				pipActive = false;
+				video.classList.remove("pipactive");
+			}
+		};
+		document.getElementById("popupbtn").addEventListener("click", () => {
+			if (document.pictureInPictureElement) {
+				document.exitPictureInPicture();
+				video.classList.remove("pipactive");
+				return;
+			}
+			if (pipActive) {
+				pipActive = false;
+				video.classList.remove("pipactive");
+				return;
+			}
+			loop();
+			video.play();
+			video.classList.add("pipactive");
+			if (document.pictureInPictureEnabled) {
+				video.requestPictureInPicture();
+			}
+			pipActive = true;
+		});
+	} else {
+		document.getElementById("popupbtn").style.display = "none";
+	}
+}
+//#endregion
+
+let versionNo = 1;
+
+let savedNo = parseInt(localStorage.getItem("rk-version"));
+
+if (!savedNo) {
+	if (localStorage.getItem("rk-notfirstload")) {
+		localStorage.removeItem("rk-notfirstload");
+	}
+}
+
+if (savedNo !== versionNo) {
+	document.getElementById("firstload").style.display = "block";
+	mainel.style.display = "none";
+	document.getElementById("closeintro").addEventListener("click", () => {
+		document.getElementById("firstload").style.display = "none";
+		localStorage.setItem("rk-version", versionNo);
+		mainel.style.display = "flex";
+	});
+}
+
