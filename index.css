@@ -565,7 +565,8 @@ video.pipactive {
 }
 
 #new-list {
-	padding-left: 20px;
+	padding-inline-start: 24px;
+	padding-inline-end: 0;
 }
 
 #new-list h3 {
