@@ -14,7 +14,7 @@ function setTime() {
 		":" +
 		(seconds % 60).toString().padStart(2, "0");
 	timediv.innerText = rkAr(timestr);
-	document.title = `${timestr} ${fullname[roundInfo.current]} - ركّز`;
+	document.title = `${rkAr(timestr)} ${fullname[roundInfo.current]} - ركّز`;
 	progress.style.strokeDashoffset = (roundInfo.t / config[roundInfo.current]) * 100;
 	if (pipActive) loop();
 }
